@@ -48,6 +48,7 @@ export const LTE_BANDS: BandMeta[] = [
   { id: 'B66', freq: 'AWS-3', dup: 'FDD' },
   { id: 'B70', freq: 'AWS-4', dup: 'FDD' },
   { id: 'B71', freq: '600', dup: 'FDD' },
+  { id: 'B106', freq: '900', dup: 'FDD' },
 ];
 
 export const NR_BANDS: BandMeta[] = [
@@ -91,7 +92,7 @@ export const GSM_BANDS: BandMeta[] = [
  * 中高频段决定城区容量与速率
  */
 export const LTE_LOW_BANDS = new Set([
-  'B5', 'B8', 'B12', 'B13', 'B14', 'B17', 'B18', 'B19', 'B20', 'B26', 'B28', 'B31', 'B71',
+  'B5', 'B8', 'B12', 'B13', 'B14', 'B17', 'B18', 'B19', 'B20', 'B26', 'B28', 'B31', 'B71', 'B106',
 ]);
 export const NR_LOW_BANDS = new Set(['n5', 'n8', 'n12', 'n14', 'n20', 'n26', 'n28', 'n71']);
 
@@ -170,6 +171,7 @@ export const GNSS_SYSTEMS: GnssSystem[] = [
     fullName: '日本准天顶卫星系统',
     scope: 'regional',
     freqs: [
+      { id: 'qzss-l1', label: 'L1', mhz: '1575.42' },
       { id: 'qzss-l1s', label: 'L1S', mhz: '1575.42' },
       { id: 'qzss-l5', label: 'L5', mhz: '1176.45' },
     ],

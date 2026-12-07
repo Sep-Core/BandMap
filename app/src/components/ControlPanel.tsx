@@ -8,7 +8,7 @@ import {
   type BandMeta,
   type PhoneSpec,
 } from '../data/dataset';
-import { PRESETS, type PhonePreset } from '../data/presets';
+import { FEATURED_PRESET_IDS, PRESETS } from '../data/presets';
 
 // ---------- 自定义设备持久化 ----------
 
@@ -200,7 +200,7 @@ function DeviceRow({
         </span>
         <span className="min-w-0">
           <span
-            className="block truncate text-[12px] leading-tight"
+            className="block break-words text-[12px] leading-tight"
             style={{ color: active ? 'var(--txt)' : 'var(--t2)' }}
           >
             {name}
@@ -230,11 +230,17 @@ export default function ControlPanel({ spec, activeId, onLoad, onChange }: Props
   const patch = (p: Partial<PhoneSpec>) => onChange({ ...spec, ...p });
 
   const [devices, setDevices] = useState<SavedDevice[]>(loadDevices);
+  const [showAllPresets, setShowAllPresets] = useState(false);
   const [writeFailed, setWriteFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveName, setSaveName] = useState('');
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameVal, setRenameVal] = useState('');
+  const presetListId = useId();
+  const activePreset = PRESETS.find((preset) => preset.id === activeId);
+  const visiblePresets = showAllPresets
+    ? PRESETS
+    : PRESETS.filter((preset) => FEATURED_PRESET_IDS.has(preset.id) || preset === activePreset);
 
   const commit = (update: (current: SavedDevice[]) => SavedDevice[]) => {
     try {
@@ -300,20 +306,48 @@ export default function ControlPanel({ spec, activeId, onLoad, onChange }: Props
     <div className="h-full overflow-y-auto" data-scroll>
       {/* 预设 */}
       <div className="px-4 py-3" style={{ borderBottom: '1px solid var(--line)' }}>
-        <div className="text-[10px] uppercase tracking-[0.22em]" style={{ color: 'var(--t4)' }}>
-          手机预设 / DEVICE PRESET
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
+          <h2 className="text-[10px] uppercase tracking-[0.22em]" style={{ color: 'var(--t3)' }}>
+            手机预设 / DEVICE PRESET
+          </h2>
+          <button
+            type="button"
+            aria-expanded={showAllPresets}
+            aria-controls={presetListId}
+            className="min-h-10 px-1 text-[11px]"
+            style={{ color: 'var(--acc-hi)' }}
+            onClick={() => setShowAllPresets((open) => !open)}
+          >
+            {showAllPresets ? '收起列表' : `显示全部 ${PRESETS.length} 项`}
+          </button>
         </div>
-        <div className="mt-2 flex flex-col gap-1">
-          {PRESETS.map((p: PhonePreset) => (
+        <div id={presetListId} className="mt-1 flex flex-col gap-1">
+          {visiblePresets.map((p) => (
             <DeviceRow
               key={p.id}
               active={activeId === p.id}
               name={p.name}
-              desc={p.desc}
+              desc={p.desc ?? descOf(p.spec)}
               onClick={() => onLoad(p.id, p.name, p.spec)}
             />
           ))}
         </div>
+        {activePreset?.source && (
+          <div className="mt-2 text-[11px] leading-relaxed" style={{ color: 'var(--t3)' }}>
+            <a
+              className="text-[var(--acc-hi)] underline underline-offset-2"
+              href={activePreset.source}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`查看 ${activePreset.name} 厂商规格（在新标签页打开）`}
+            >
+              查看厂商规格 <span aria-hidden="true">↗</span>
+            </a>
+            {activePreset.gnssEstimated && (
+              <p className="mt-0.5">部分 GNSS 频点按厂商公开规格与常用主频估算。</p>
+            )}
+          </div>
+        )}
 
         {/* 我的设备 */}
         <div className="mt-3 flex items-center justify-between">
